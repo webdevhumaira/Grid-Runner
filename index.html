@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐍 Grid Runner 😋</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons (for footer icons) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="Assets/CSS/style.css">
+    <!-- Responsive CSS -->
+    <link rel="stylesheet" href="Assets/CSS/responsive.css">
+</head>
+
+<body>
+
+    <!-- ====================
+         LOADER SCREEN
+    ==================== -->
+    <div class="loader-overlay" id="loader">
+        <div class="loader-content">
+            <h1 class="loader-title">🐍 GRID RUNNER</h1>
+            <p class="loader-subtitle">Classic arcade game with modern twist</p>
+
+            <div class="snake-loader align-items-center">
+                <div class="snake-segment-loader"></div>
+                <div class="snake-segment-loader"></div>
+                <div class="snake-segment-loader"></div>
+                <div class="snake-segment-loader"></div>
+                <div class="snake-segment-loader"></div>
+                <div class="snake-segment-loader"></div>
+                <div class="snake-segment-loader"></div>
+            </div>
+
+            <p class="loading-text" id="loading-text">Initializing game...</p>
+
+            <div class="loading-bar">
+                <div class="loading-progress" id="loading-progress"></div>
+            </div>
+
+            <p class="loader-tip justify-content-center" id="loader-tip">Tip: Use arrow keys or WASD to control the snake</p>
+        </div>
+    </div>
+    <div class="container">
+        <div class="game-header text-center mb-0">
+            <h1>🐍 Grid Runner 😋</h1>
+            <p class="mb-0">Let's memorize childhood!</p>
+        </div>
+
+        <div class="game-container">
+            <div class="row mt-4">
+                <!-- Game Board Column -->
+                <div class="col-lg-8 col-md-7">
+                    <div class="game-board-container">
+                        <div class="position-relative">
+                            <canvas id="game-board" width="600" height="450"></canvas>
+                            <div id="pause-overlay" class="pause-overlay" style="display: none;">
+                                GAME PAUSED
+                            </div>
+                        </div>
+
+                        <!-- Mobile Controls -->
+                        <div class="mobile-controls text-center">
+                            <div class="row justify-content-center">
+                                <div class="col-4 text-center">
+                                    <button class="direction-btn" id="up-btn">↑</button>
+                                </div>
+                            </div>
+                            <div class="row justify-content-center">
+                                <div class="col-4">
+                                    <button class="direction-btn" id="left-btn">←</button>
+                                </div>
+                                <div class="col-4">
+                                    <button class="direction-btn" id="down-btn">↓</button>
+                                </div>
+                                <div class="col-4">
+                                    <button class="direction-btn" id="right-btn">→</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Info Column -->
+                <div class="col-lg-4 col-md-5">
+                    <div class="game-info">
+                        <!-- Score Display -->
+                        <div class="score-container">
+                            <h3 class="text-center">SCORE</h3>
+                            <div class="score-value" id="score">0</div>
+                            <div class="high-score-value">
+                                High Score: <span id="high-score">0</span>
+                                <span class="speed-indicator" id="speed-level">Speed: 1</span>
+                            </div>
+                        </div>
+
+                        <!-- Controls Panel -->
+                        <div class="controls-panel">
+                            <h4>Game Controls</h4>
+                            <button id="start-btn" class="btn btn-success btn-game">Start Game</button>
+                            <button id="pause-btn" class="btn btn-warning btn-game">Pause Game</button>
+                            <button id="restart-btn" class="btn btn-secondary btn-game">Restart Game</button>
+                            <button id="instructions-btn" class="btn btn-info btn-game" data-bs-toggle="modal"
+                                data-bs-target="#instructionsModal">View Instructions</button>
+                        </div>
+
+                        <!-- Instructions -->
+                        <div class="instructions">
+                            <h4>How to Play</h4>
+                            <ul>
+                                <li>Use <span class="key-control">↑</span> <span class="key-control">↓</span> <span
+                                        class="key-control">←</span> <span class="key-control">→</span> or <span
+                                        class="key-control">W</span> <span class="key-control">A</span> <span
+                                        class="key-control">S</span> <span class="key-control">D</span> to control the
+                                    snake</li>
+                                <li>Eat the <span class="food-icon">●</span> food to grow and earn points</li>
+                                <li>Avoid hitting walls or the snake's own body</li>
+                                <li>Speed increases every 5 points</li>
+                                <li>Press <span class="key-control">P</span> to pause/resume the game</li>
+                                <li>Press <span class="key-control">Space</span> to restart</li>
+                            </ul>
+                            <p class="mt-3"><strong>Current Length:</strong> <span id="snake-length">3</span> segments
+                            </p>
+                            <p><strong>Food Eaten:</strong> <span id="food-eaten">0</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Over Modal -->
+        <div class="modal fade" id="gameOverModal" tabindex="-1" aria-labelledby="gameOverModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="gameOverModalLabel">Game Over!</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-center">
+                        <h2 class="text-danger">🐍 Game Over!</h2>
+                        <div class="game-over-score">Your Score: <span id="final-score">0</span></div>
+                        <div class="mb-3">High Score: <span id="final-high-score">0</span></div>
+                        <p id="game-over-message">You crashed into the wall! Try again!</p>
+                        <div class="mt-4">
+                            <button id="modal-restart-btn" class="btn btn-success btn-lg me-2">Play Again</button>
+                            <button type="button" class="btn btn-secondary btn-lg"
+                                data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Instructions Modal -->
+        <div class="modal fade" id="instructionsModal" tabindex="-1" aria-labelledby="instructionsModalLabel"
+            aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="instructionsModalLabel">Game Instructions</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                            aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h5>Game Objective</h5>
+                                <p>Control the snake to eat as much food as possible without crashing into walls or
+                                    yourself.</p>
+
+                                <h5>Controls</h5>
+                                <ul>
+                                    <li><strong>Arrow Keys:</strong> Control snake direction</li>
+                                    <li><strong>WASD Keys:</strong> Alternative controls</li>
+                                    <li><strong>P Key:</strong> Pause/Resume game</li>
+                                    <li><strong>Space Bar:</strong> Restart game</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h5>Scoring</h5>
+                                <ul>
+                                    <li>Each food: <strong>10 points</strong></li>
+                                    <li>Speed increases every 5 foods</li>
+                                    <li>High score is saved in your browser</li>
+                                </ul>
+
+                                <h5>Tips</h5>
+                                <ul>
+                                    <li>Plan your moves ahead to avoid traps</li>
+                                    <li>Use pause (P) to think during difficult situations</li>
+                                    <li>Try to stay in the center for more maneuverability</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Got it!</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-5 py-4 bg-dark text-light">
+        <div class="container">
+            <div class="row">
+                <!-- About Section -->
+                <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-success mb-3">🐍 Grid Runner</h5>
+                    <p>A classic Snake game built with modern web technologies. Control the snake, eat food, and avoid
+                        obstacles to score points.</p>
+                    <div class="d-flex mt-3 justify-content-center justify-content-md-start justify-content-lg-start">
+                        <div class="tech-icon me-3" title="HTML5">
+                            <i class="fab fa-html5 fa-lg text-danger"></i>
+                        </div>
+                        <div class="tech-icon me-3" title="CSS3">
+                            <i class="fab fa-css3-alt fa-lg text-primary"></i>
+                        </div>
+                        <div class="tech-icon me-3" title="JavaScript">
+                            <i class="fab fa-js-square fa-lg text-warning"></i>
+                        </div>
+                        <div class="tech-icon me-3" title="Bootstrap">
+                            <i class="fab fa-bootstrap fa-lg text-purple"></i>
+                        </div>
+                        <div class="tech-icon me-3" title="jQuery">
+                            <iconify-icon icon="devicon:jquery" width="15" height="24"></iconify-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-success mb-3">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="text-light text-decoration-none hover-green"
+                                data-bs-toggle="modal" data-bs-target="#instructionsModal"><i
+                                    class="fas fa-gamepad me-2"></i>How to Play</a></li>
+                        <li class="mb-2"><a href="#" class="text-light text-decoration-none hover-green"
+                                id="footer-restart"><i class="fas fa-redo me-2"></i>Restart Game</a></li>
+                        <li class="mb-2"><a href="#" class="text-light text-decoration-none hover-green"
+                                id="footer-high-scores"><i class="fas fa-trophy me-2"></i>High Scores</a></li>
+                        <li><a href="#" class="text-light text-decoration-none hover-green" data-bs-toggle="modal"
+                                data-bs-target="#aboutModal"><i class="fas fa-info-circle me-2"></i>About</a></li>
+                    </ul>
+                </div>
+
+                <!-- Game Stats -->
+                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-success mb-3">Game Statistics</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-history me-2 text-info"></i>Current Session: <span
+                                id="footer-session-score">0</span> points</li>
+                        <li class="mb-2"><i class="fas fa-trophy me-2 text-warning"></i>All-time High: <span
+                                id="footer-alltime-high">0</span> points</li>
+                        <li class="mb-2"><i class="fas fa-apple-alt me-2 text-danger"></i>Total Food Eaten: <span
+                                id="footer-total-food">0</span></li>
+                        <li><i class="fas fa-clock me-2 text-primary"></i>Play Time: <span
+                                id="footer-play-time">0:00</span></li>
+                    </ul>
+                </div>
+
+                <!-- Contact/Follow -->
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-success mb-3">Connect</h5>
+                    <p class="mb-3">Found a bug or have suggestions? Let us know!</p>
+                    <div class="d-flex-middle">
+                        <a target="_blank" href="https://github.com/webdevhumaira" class="text-light me-3 social-icon"
+                            title="GitHub">
+                            <i class="fab fa-github fa-lg"></i>
+                        </a>
+                        <a target="_blank" href="https://www.facebook.com/engrhumairaafroja/"
+                            class="text-light me-3 social-icon" title="Facebook">
+                            <i class="fab fa-facebook fa-lg"></i>
+                        </a>
+                        <a target="_blank" href="https://linkedin.com/in/humairaafroja"
+                            class="text-light me-3 social-icon" title="LinkedIn">
+                            <i class="fab fa-linkedin fa-lg"></i>
+                        </a>
+                        <a target="_blank" href="mailto:humairaafroja66@gmail.com" class="text-light social-icon"
+                            title="Send Feedback" id="feedback-btn">
+                            <i class="fas fa-envelope fa-lg"></i>
+                        </a>
+                    </div>
+                    <div class="mt-4">
+                        <div
+                            class="form-check form-switch d-flex justify-content-center justify-content-md-start justify-content-lg-start mb-2">
+                            <input class="form-check-input" type="checkbox" id="darkModeSwitch">
+                            <label class="form-check-label" for="darkModeSwitch">Dark Mode</label>
+                        </div>
+                        <div
+                            class="form-check form-switch d-flex justify-content-center justify-content-md-start justify-content-lg-start mb-2">
+                            <input class="form-check-input" type="checkbox" id="soundSwitch" checked>
+                            <label class="form-check-label" for="soundSwitch">Game Sounds</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="bg-light my-4">
+
+            <!-- Copyright -->
+            <div class="row align-items-center">
+                <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                    <p class="mb-0">&copy; <span id="current-year">2024</span> Snake Game. All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-end">
+                    <p class="mb-0">Made with <i class="fas fa-heart text-danger"></i> by <a target="_blank"
+                            href="http://linkedin.com/in/humairaafroja">Humaira Afroja</a></p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    
+    <!-- About Modal -->
+    <div class="modal fade" id="aboutModal" tabindex="-1" aria-labelledby="aboutModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="aboutModalLabel">About Snake Game</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <h5 class="text-success">Game Version: 2.0</h5>
+                    <p>This Snake game is built using:</p>
+                    <ul>
+                        <li><strong>HTML5 Canvas</strong> for rendering</li>
+                        <li><strong>JavaScript</strong> for game logic</li>
+                        <li><strong>Bootstrap 5</strong> for responsive layout</li>
+                        <li><strong>jQuery</strong> for DOM manipulation</li>
+                        <li><strong>CSS3</strong> for styling and animations</li>
+                    </ul>
+                    <p>Features include:</p>
+                    <ul>
+                        <li>Responsive design for all devices</li>
+                        <li>Keyboard and touch controls</li>
+                        <li>Score tracking with local storage</li>
+                        <li>Progressive difficulty (speed increases)</li>
+                        <li>Pause/resume functionality</li>
+                        <li>Food generation system</li>
+                    </ul>
+                    <p class="mb-0">The game is completely client-side and runs in your browser.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn btn-success" id="version-check">Check for Updates</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- High Scores Modal -->
+    <div class="modal fade" id="highScoresModal" tabindex="-1" aria-labelledby="highScoresModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="highScoresModalLabel">High Scores</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Player</th>
+                                    <th>Score</th>
+                                    <th>Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="high-scores-table">
+                                <!-- High scores will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="text-center mt-3">
+                        <button class="btn btn-sm btn-outline-danger" id="clear-scores">Clear All Scores</button>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Modal -->
+    <div class="modal fade" id="feedbackModal" tabindex="-1" aria-labelledby="feedbackModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="feedbackModalLabel">Send Feedback</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="feedback-form">
+                        <div class="mb-3">
+                            <label for="feedback-name" class="form-label">Your Name</label>
+                            <input type="text" class="form-control" id="feedback-name" placeholder="Optional">
+                        </div>
+                        <div class="mb-3">
+                            <label for="feedback-email" class="form-label">Email Address</label>
+                            <input type="email" class="form-control" id="feedback-email" placeholder="Optional">
+                        </div>
+                        <div class="mb-3">
+                            <label for="feedback-message" class="form-label">Message</label>
+                            <textarea class="form-control" id="feedback-message" rows="4"
+                                placeholder="Tell us what you think about the game..." required></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Rate the Game</label>
+                            <div class="rating">
+                                <i class="far fa-star rating-star" data-value="1"></i>
+                                <i class="far fa-star rating-star" data-value="2"></i>
+                                <i class="far fa-star rating-star" data-value="3"></i>
+                                <i class="far fa-star rating-star" data-value="4"></i>
+                                <i class="far fa-star rating-star" data-value="5"></i>
+                            </div>
+                            <input type="hidden" id="feedback-rating" value="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-success" id="submit-feedback">Submit Feedback</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Scroll to Top Button -->
+    <div class="scroll-top" id="scrollTopBtn">
+        <i class="fas fa-chevron-up"></i>
+    </div>
+
+    <!-- Sound Toggle Button -->
+    <div class="sound-indicator" id="sound-toggle" title="Toggle sound">
+        <i class="fas fa-volume-up"></i>
+    </div>
+
+
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Iconify -->
+    <script src="https://code.iconify.design/iconify-icon/1.0.8/iconify-icon.min.js"></script>
+    <!-- Custom JS -->
+    <script src="Assets/JS/app.js"></script>
+
+</body>
+
+</html>

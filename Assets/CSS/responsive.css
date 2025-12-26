@@ -1,0 +1,210 @@
+/* ====================
+   RESPONSIVE ADJUSTMENTS optimized for
+   Mobile devices
+==================== */
+@media (max-width: 992px) {
+    .game-info {
+        margin-top: 20px;
+    }
+
+    .loader-title {
+        font-size: 3rem;
+    }
+}
+
+@media (max-width: 768px) {
+    #game-board {
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    .mobile-controls {
+        display: block;
+    }
+
+    .loader-title {
+        font-size: 2.5rem;
+    }
+    
+    .loader-subtitle {
+        font-size: 1.2rem;
+    }
+    
+    .loader-tip {
+        max-width: 400px;
+        padding: 0 20px;
+    }
+    
+    .snake-loader {
+        width: 250px;
+    }
+
+    .snake-loader-container {
+        max-width: 350px;
+        gap: 10px;
+    }
+    
+    .snake-segment-loader {
+        width: 28px;
+        height: 28px;
+    }
+    
+    @keyframes snakeMove {
+        0%, 100% { 
+            transform: translateY(0) scale(1);
+        }
+        25% { 
+            transform: translateY(-20px) scale(1.1);
+        }
+        75% { 
+            transform: translateY(20px) scale(0.9);
+        }
+    }
+    
+    .loading-bar {
+        width: 250px;
+    }
+
+    .footer {
+        text-align: center;
+    }
+
+    .footer h5:after {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+
+    .d-flex.justify-content-start {
+        justify-content: center !important;
+    }
+}
+
+@media (max-width: 576px) {
+    .game-header h1 {
+        font-size: 1.8rem;
+    }
+
+    .direction-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.3rem;
+    }
+
+    .loader-title {
+        font-size: 2rem;
+    }
+    
+    .loader-subtitle {
+        font-size: 1rem;
+    }
+    
+    .loader-tip {
+        max-width: 300px;
+        font-size: 0.9rem;
+    }
+    
+    .loading-bar {
+        width: 200px;
+    }
+
+    .snake-loader {
+        height: 80px;
+        margin: 20px 0;
+    }
+    
+    .snake-loader-container {
+        max-width: 300px;
+        gap: 8px;
+    }
+    
+    .snake-segment-loader {
+        width: 24px;
+        height: 24px;
+    }
+    
+    @keyframes snakeMove {
+        0%, 100% { 
+            transform: translateY(0) scale(1);
+        }
+        25% { 
+            transform: translateY(-15px) scale(1.1);
+        }
+        75% { 
+            transform: translateY(15px) scale(0.9);
+        }
+    }
+}
+
+
+/* Small mobile devices */
+@media (max-width: 400px) {
+    .snake-loader {
+        height: 70px;
+        margin: 15px 0;
+    }
+    
+    .snake-loader-container {
+        max-width: 280px;
+        gap: 6px;
+    }
+    
+    .snake-segment-loader {
+        width: 22px;
+        height: 22px;
+    }
+    
+    @keyframes snakeMove {
+        0%, 100% { 
+            transform: translateY(0) scale(1);
+        }
+        25% { 
+            transform: translateY(-12px) scale(1.1);
+        }
+        75% { 
+            transform: translateY(12px) scale(0.9);
+        }
+    }
+}
+
+/* Extra small devices */
+@media (max-width: 320px) {
+    .snake-loader-container {
+        max-width: 260px;
+        gap: 5px;
+    }
+    
+    .snake-segment-loader {
+        width: 20px;
+        height: 20px;
+    }
+    
+    @keyframes snakeMove {
+        0%, 100% { 
+            transform: translateY(0) scale(1);
+        }
+        25% { 
+            transform: translateY(-10px) scale(1.1);
+        }
+        75% { 
+            transform: translateY(10px) scale(0.9);
+        }
+    }
+}
+
+/* Landscape mode optimization */
+@media (max-height: 600px) and (orientation: landscape) {
+    .snake-loader {
+        height: 60px;
+        margin: 15px 0;
+    }
+    
+    .snake-loader-container {
+        max-width: 250px;
+        gap: 6px;
+    }
+    
+    .snake-segment-loader {
+        width: 20px;
+        height: 20px;
+    }
+}
